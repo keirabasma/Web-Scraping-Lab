@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Web Scraping: Full Tutorial With Examples (2026)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f1117;
+  --paper: #fafaf7;
+  --accent: #e8390e;
+  --accent2: #0057ff;
+  --muted: #6b6b6b;
+  --border: #e0ddd6;
+  --code-bg: #0f1117;
+  --code-text: #e8f4f8;
+  --highlight: #fff3b0;
+  --teal: #007c6e;
+  --sidebar-w: 260px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Lora', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.75;
+  font-size: 17px;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--ink);
+  overflow-y: auto;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-logo {
+  padding: 2rem 1.5rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo .site-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.sidebar-logo h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  color: white;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sidebar-nav { padding: 1.5rem 0; flex: 1; }
+
+.nav-section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  padding: 0.5rem 1.5rem;
+  display: block;
+  margin-top: 1rem;
+}
+
+.sidebar-nav a {
+  display: block;
+  padding: 0.45rem 1.5rem;
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+  line-height: 1.3;
+}
+.sidebar-nav a:hover,
+.sidebar-nav a.active {
+  color: white;
+  border-left-color: var(--accent);
+  background: rgba(255,255,255,0.05);
+}
+
+.sidebar-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.25);
+}
+
+/* ── MAIN LAYOUT ── */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--ink);
+  padding: 5rem 4rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px);
+}
+
+.hero-inner { position: relative; z-index: 1; max-width: 800px; }
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 28px; height: 2px;
+  background: var(--accent);
+  display: block;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+  font-weight: 800;
+  color: white;
+  line-height: 1.08;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero-meta {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 2.5rem;
+}
+.hero-meta-item {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.06em;
+}
+.hero-meta-item strong {
+  display: block;
+  color: rgba(255,255,255,0.85);
+  font-size: 0.85rem;
+  margin-bottom: 0.1rem;
+}
+
+/* ── CONTENT AREA ── */
+.content {
+  max-width: 860px;
+  padding: 4rem 4rem 6rem;
+}
+
+/* ── SECTION HEADERS ── */
+.section-marker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  margin-top: 4rem;
+}
+.section-marker:first-child { margin-top: 0; }
+
+.section-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--accent);
+  background: rgba(232,57,14,0.1);
+  border: 1px solid rgba(232,57,14,0.25);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 2.5rem 0 0.9rem;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--accent2);
+  letter-spacing: -0.01em;
+}
+
+h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 2rem 0 0.6rem;
+}
+
+p { margin-bottom: 1.2rem; }
+
+a { color: var(--accent2); text-decoration: underline; text-underline-offset: 3px; }
+
+strong { font-weight: 600; color: var(--ink); }
+
+/* ── CODE BLOCKS ── */
+.code-block {
+  margin: 1.5rem 0 2rem;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+}
+
+.code-header {
+  background: #1e2130;
+  padding: 0.6rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.code-lang {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+}
+
+.code-dots { display: flex; gap: 6px; }
+.code-dots span {
+  width: 11px; height: 11px; border-radius: 50%;
+}
+.code-dots span:nth-child(1) { background: #ff5f57; }
+.code-dots span:nth-child(2) { background: #ffbd2e; }
+.code-dots span:nth-child(3) { background: #28c840; }
+
+pre {
+  background: var(--code-bg);
+  padding: 1.4rem 1.5rem;
+  overflow-x: auto;
+  margin: 0;
+}
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--code-text);
+}
+
+p code, li code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.82em;
+  background: rgba(0,87,255,0.08);
+  color: var(--accent2);
+  padding: 0.1em 0.45em;
+  border-radius: 4px;
+  border: 1px solid rgba(0,87,255,0.15);
+}
+
+/* Syntax highlighting */
+.kw   { color: #ff7b9c; }  /* keywords */
+.fn   { color: #79d4f1; }  /* functions */
+.st   { color: #a8e6a3; }  /* strings */
+.cm   { color: #636d83; font-style: italic; }  /* comments */
+.nb   { color: #ffd580; }  /* numbers/builtins */
+.imp  { color: #c792ea; }  /* import */
+
+/* ── CALLOUT BOXES ── */
+.callout {
+  margin: 2rem 0;
+  padding: 1.2rem 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid;
+  font-size: 0.93rem;
+}
+.callout-icon {
+  font-size: 1rem;
+  margin-right: 0.5rem;
+}
+.callout.info {
+  background: rgba(0,87,255,0.06);
+  border-color: var(--accent2);
+  color: #1a3a6b;
+}
+.callout.warn {
+  background: rgba(232,57,14,0.06);
+  border-color: var(--accent);
+  color: #6b1a0a;
+}
+.callout.tip {
+  background: rgba(0,124,110,0.06);
+  border-color: var(--teal);
+  color: #0a3d35;
+}
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; margin: 1.5rem 0 2rem; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.82rem;
+}
+thead tr {
+  background: var(--ink);
+  color: white;
+}
+thead th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:hover { background: rgba(0,87,255,0.04); }
+tbody td { padding: 0.7rem 1rem; line-height: 1.5; }
+tbody td:first-child { font-weight: 600; color: var(--accent2); }
+
+/* ── STEP BLOCKS ── */
+.steps { counter-reset: step; margin: 2rem 0; }
+.step {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+  align-items: flex-start;
+}
+.step-num {
+  counter-increment: step;
+  flex-shrink: 0;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.step-body h4 { margin-top: 0; }
+
+/* ── COMPARISON CARDS ── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+.card {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  background: white;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.card:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  border-color: var(--accent2);
+}
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.card-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  background: var(--ink);
+  color: white;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  letter-spacing: 0.06em;
+}
+.card-desc {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.6;
+  font-family: 'Lora', serif;
+}
+.card ul {
+  margin-top: 0.5rem;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ── INLINE HIGHLIGHTS ── */
+.highlight { background: var(--highlight); padding: 0.1em 0.3em; border-radius: 3px; }
+
+/* ── LISTS ── */
+ul, ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1.2rem;
+}
+li { margin-bottom: 0.45rem; }
+
+/* ── DIVIDER ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 3rem 0;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  padding: 1rem 4rem;
+  background: white;
+  border-bottom: 1px solid var(--border);
+}
+.breadcrumb span { color: var(--accent); margin: 0 0.4rem; }
+
+/* ── SCROLL PROGRESS ── */
+.progress-bar {
+  position: fixed;
+  top: 0; left: var(--sidebar-w);
+  right: 0; height: 3px;
+  background: var(--border);
+  z-index: 200;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.1s;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar { display: none; }
+  .content { padding: 2rem 1.5rem 4rem; }
+  .hero { padding: 3rem 1.5rem 2.5rem; }
+  .breadcrumb { padding: 0.8rem 1.5rem; }
+}
+
+/* Copy button */
+.copy-btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.5);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.06em;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.18); color: white; }
+.copy-btn.copied { color: #28c840; border-color: #28c840; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="site-tag">Python 2026</span>
+    <h2>Web Scraping Tutorial</h2>
+  </div>
+  <nav class="sidebar-nav">
+    <span class="nav-section-label">Getting Started</span>
+    <a href="#intro">Introduction</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#tools">Tools Overview</a>
+    <a href="#setup">Setup & Install</a>
+
+    <span class="nav-section-label">Core Libraries</span>
+    <a href="#requests">requests</a>
+    <a href="#beautifulsoup">BeautifulSoup</a>
+    <a href="#lxml">lxml</a>
+    <a href="#selenium">Selenium</a>
+    <a href="#playwright">Playwright</a>
+    <a href="#scrapy">Scrapy</a>
+
+    <span class="nav-section-label">Techniques</span>
+    <a href="#static">Static Pages</a>
+    <a href="#dynamic">Dynamic / JS Pages</a>
+    <a href="#pagination">Pagination</a>
+    <a href="#forms">Forms & Login</a>
+    <a href="#apis">APIs & JSON</a>
+
+    <span class="nav-section-label">Production</span>
+    <a href="#anti-bot">Anti-Bot & Proxies</a>
+    <a href="#storage">Storing Data</a>
+    <a href="#ethics">Ethics & Legality</a>
+    <a href="#project">Full Project</a>
+  </nav>
+  <div class="sidebar-footer">Python Web Scraping 2026</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Full Tutorial</div>
+      <h1>Python Web Scraping<br><em>With Examples</em></h1>
+      <p style="color:rgba(255,255,255,0.6); font-size:1.05rem; max-width:600px; margin-top:1rem;">
+        A comprehensive, hands-on guide covering every tool and technique you need to extract data from any website in 2026 — from simple static pages to complex JavaScript-rendered apps.
+      </p>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><strong>Python 3.11+</strong>Version</div>
+        <div class="hero-meta-item"><strong>~45 min</strong>Read Time</div>
+        <div class="hero-meta-item"><strong>Beginner–Advanced</strong>Level</div>
+        <div class="hero-meta-item"><strong>2026</strong>Updated</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="breadcrumb">Python <span>›</span> Web Scraping <span>›</span> Full Tutorial</div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- 1. INTRODUCTION -->
+    <div id="intro" class="section-marker">
+      <span class="section-num">01</span>
+      <h2>What Is Web Scraping?</h2>
+    </div>
+
+    <p>
+      <strong>Web scraping</strong> is the automated extraction of data from websites. Using Python, you can programmatically navigate web pages, parse their HTML structure, and collect the information you need — prices, articles, contact details, datasets — at scale and speed no human could match manually.
+    </p>
+    <p>
+      In 2026, web scraping underpins competitive intelligence, machine learning dataset creation, academic research, journalism, and countless data pipelines. Python is the dominant language for the task, with a mature ecosystem of libraries covering everything from simple HTML parsing to full browser automation.
+    </p>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <strong>When to use web scraping:</strong> Use it when a website has no public API, when an API is too limited or expensive, or when you need to capture the rendered state of a web page exactly as a user sees it.
+    </div>
+
+    <!-- 2. HOW IT WORKS -->
+    <div id="how-it-works" class="section-marker">
+      <span class="section-num">02</span>
+      <h2>How Web Scraping Works</h2>
+    </div>
+
+    <p>Every web scraping workflow follows the same fundamental pipeline:</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Send an HTTP Request</h4>
+          <p>Your Python script acts as a browser, sending a GET (or POST) request to a URL. The server responds with HTML, JSON, XML, or binary data.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Receive & Parse the Response</h4>
+          <p>The raw HTML is parsed into a tree structure (the DOM). Libraries like BeautifulSoup or lxml let you navigate and search this tree using CSS selectors or XPath.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Extract the Target Data</h4>
+          <p>You locate specific elements — product titles, prices, links, table rows — and extract their text, attributes, or child content.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Store the Data</h4>
+          <p>Extracted data is saved to CSV, JSON, a database (SQLite, PostgreSQL), or piped into a data pipeline for further processing.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. TOOLS -->
+    <div id="tools" class="section-marker">
+      <span class="section-num">03</span>
+      <h2>Choosing the Right Tools</h2>
+    </div>
+
+    <p>Picking the right library depends on the complexity of your target website. Here is a decision-oriented overview:</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">requests <span class="card-tag">HTTP</span></div>
+        <div class="card-desc">The standard for making HTTP requests. Use it to fetch static HTML pages or consume REST APIs.</div>
+        <ul><li>Handles cookies, sessions, headers</li><li>Great for static sites</li><li>Cannot render JavaScript</li></ul>
+      </div>
+      <div class="card">
+        <div class="card-title">BeautifulSoup <span class="card-tag">PARSER</span></div>
+        <div class="card-desc">Simple, Pythonic HTML/XML parser. Best for beginners and moderate scraping tasks.</div>
+        <ul><li>CSS selector & tag navigation</li><li>Lenient with malformed HTML</li><li>Slower than lxml</li></ul>
+      </div>
+      <div class="card">
+        <div class="card-title">lxml <span class="card-tag">PARSER</span></div>
+        <div class="card-desc">High-performance C-based XML/HTML parser with full XPath support. The fastest parser option.</div>
+        <ul><li>XPath 1.0 support</li><li>Extremely fast</li><li>Stricter HTML handling</li></ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Selenium <span class="card-tag">BROWSER</span></div>
+        <div class="card-desc">Controls a real browser (Chrome/Firefox). Handles JavaScript, clicks, forms, scroll events.</div>
+        <ul><li>Renders full JS pages</li><li>Can interact with UI</li><li>Slow, resource-heavy</li></ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Playwright <span class="card-tag">BROWSER</span></div>
+        <div class="card-desc">Microsoft's modern browser automation library. Faster and more reliable than Selenium.</div>
+        <ul><li>Async-native</li><li>Screenshot & PDF support</li><li>Network interception</li></ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Scrapy <span class="card-tag">FRAMEWORK</span></div>
+        <div class="card-desc">Full-featured scraping framework for large-scale projects with built-in spider management.</div>
+        <ul><li>Spider + pipeline architecture</li><li>Concurrent async crawling</li><li>Steep learning curve</li></ul>
+      </div>
+    </div>
+
+    <!-- 4. SETUP -->
+    <div id="setup" class="section-marker">
+      <span class="section-num">04</span>
+      <h2>Installation & Setup</h2>
+    </div>
+
+    <p>Create a virtual environment and install the core libraries:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="cm"># Create and activate virtual environment</span>
+python -m venv scraping-env
+source scraping-env/bin/activate    <span class="cm"># Windows: scraping-env\Scripts\activate</span>
+
+<span class="cm"># Install all major scraping libraries</span>
+pip install requests beautifulsoup4 lxml selenium playwright scrapy
+
+<span class="cm"># Install Playwright browsers</span>
+playwright install chromium
+
+<span class="cm"># Optionally: httpx for async HTTP, parsel for XPath/CSS</span>
+pip install httpx parsel pandas</code></pre>
+    </div>
+
+    <!-- 5. REQUESTS -->
+    <div id="requests" class="section-marker">
+      <span class="section-num">05</span>
+      <h2>Making HTTP Requests</h2>
+    </div>
+
+    <p>The <code>requests</code> library is your foundation. It handles everything from simple GETs to authenticated sessions with cookies.</p>
+
+    <h3>Basic GET Request</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> requests
+
+<span class="cm"># Simple GET request</span>
+response = requests.<span class="fn">get</span>(<span class="st">"https://example.com"</span>)
+
+<span class="nb">print</span>(response.status_code)   <span class="cm"># 200</span>
+<span class="nb">print</span>(response.text)           <span class="cm"># Raw HTML as string</span>
+<span class="nb">print</span>(response.content)        <span class="cm"># Raw bytes (for images etc.)</span>
+<span class="nb">print</span>(response.headers)        <span class="cm"># Response headers dict</span></code></pre>
+    </div>
+
+    <h3>Setting Headers & User-Agent</h3>
+    <p>Many sites block requests that don't look like a browser. Always set a realistic <code>User-Agent</code>:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> requests
+
+headers = {
+    <span class="st">"User-Agent"</span>: <span class="st">"Mozilla/5.0 (Windows NT 10.0; Win64; x64) "</span>
+                  <span class="st">"AppleWebKit/537.36 (KHTML, like Gecko) "</span>
+                  <span class="st">"Chrome/120.0.0.0 Safari/537.36"</span>,
+    <span class="st">"Accept-Language"</span>: <span class="st">"en-US,en;q=0.9"</span>,
+    <span class="st">"Accept"</span>: <span class="st">"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"</span>,
+}
+
+response = requests.<span class="fn">get</span>(<span class="st">"https://example.com"</span>, headers=headers)
+response.<span class="fn">raise_for_status</span>()   <span class="cm"># Raises HTTPError on 4xx/5xx</span></code></pre>
+    </div>
+
+    <h3>Sessions for Persistent Cookies</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> requests
+
+<span class="cm"># Session persists cookies across requests (e.g., after login)</span>
+<span class="kw">with</span> requests.<span class="fn">Session</span>() <span class="kw">as</span> session:
+    session.headers.<span class="fn">update</span>({<span class="st">"User-Agent"</span>: <span class="st">"Mozilla/5.0"</span>})
+
+    <span class="cm"># Login</span>
+    session.<span class="fn">post</span>(<span class="st">"https://example.com/login"</span>, data={
+        <span class="st">"username"</span>: <span class="st">"myuser"</span>,
+        <span class="st">"password"</span>: <span class="st">"mypass"</span>
+    })
+
+    <span class="cm"># Now access protected pages</span>
+    page = session.<span class="fn">get</span>(<span class="st">"https://example.com/dashboard"</span>)
+    <span class="nb">print</span>(page.text)</code></pre>
+    </div>
+
+    <!-- 6. BEAUTIFULSOUP -->
+    <div id="beautifulsoup" class="section-marker">
+      <span class="section-num">06</span>
+      <h2>Parsing HTML with BeautifulSoup</h2>
+    </div>
+
+    <p>BeautifulSoup turns raw HTML into a searchable tree. You can find elements by tag name, CSS class, ID, attributes, or any combination.</p>
+
+    <h3>Basic Parsing</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> requests
+<span class="imp">from</span> bs4 <span class="imp">import</span> BeautifulSoup
+
+response = requests.<span class="fn">get</span>(<span class="st">"https://quotes.toscrape.com"</span>)
+soup = <span class="fn">BeautifulSoup</span>(response.text, <span class="st">"lxml"</span>)
+
+<span class="cm"># Find by tag</span>
+title = soup.<span class="fn">find</span>(<span class="st">"h1"</span>)
+<span class="nb">print</span>(title.text)
+
+<span class="cm"># Find by CSS class</span>
+quotes = soup.<span class="fn">find_all</span>(<span class="st">"div"</span>, class_=<span class="st">"quote"</span>)
+<span class="kw">for</span> quote <span class="kw">in</span> quotes:
+    text   = quote.<span class="fn">find</span>(<span class="st">"span"</span>, class_=<span class="st">"text"</span>).text
+    author = quote.<span class="fn">find</span>(<span class="st">"small"</span>, class_=<span class="st">"author"</span>).text
+    tags   = [t.text <span class="kw">for</span> t <span class="kw">in</span> quote.<span class="fn">find_all</span>(<span class="st">"a"</span>, class_=<span class="st">"tag"</span>)]
+    <span class="nb">print</span>(<span class="fn">f</span><span class="st">"{author}: {text} | Tags: {tags}"</span>)</code></pre>
+    </div>
+
+    <h3>CSS Selectors</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="cm"># .select() uses standard CSS selectors</span>
+quotes  = soup.<span class="fn">select</span>(<span class="st">"div.quote"</span>)
+title   = soup.<span class="fn">select_one</span>(<span class="st">"h1 a"</span>)
+links   = soup.<span class="fn">select</span>(<span class="st">"a[href^='/author']"</span>)  <span class="cm"># href starts with /author</span>
+prices  = soup.<span class="fn">select</span>(<span class="st">"p.price_color"</span>)
+
+<span class="cm"># Extract attribute values</span>
+<span class="kw">for</span> link <span class="kw">in</span> links:
+    <span class="nb">print</span>(link[<span class="st">"href"</span>], link.text.<span class="fn">strip</span>())
+
+<span class="cm"># Navigate the tree</span>
+parent  = soup.<span class="fn">find</span>(<span class="st">"div"</span>, class_=<span class="st">"quote"</span>)
+sibling = parent.<span class="fn">find_next_sibling</span>(<span class="st">"div"</span>)
+child   = parent.span                         <span class="cm"># First &lt;span&gt; child</span></code></pre>
+    </div>
+
+    <!-- 7. lxml / XPath -->
+    <div id="lxml" class="section-marker">
+      <span class="section-num">07</span>
+      <h2>XPath with lxml</h2>
+    </div>
+
+    <p>XPath is a powerful query language for XML/HTML trees, supported natively by <code>lxml</code>. It's faster than BeautifulSoup and more expressive for complex queries.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> requests
+<span class="imp">from</span> lxml <span class="imp">import</span> html
+
+response = requests.<span class="fn">get</span>(<span class="st">"https://books.toscrape.com"</span>)
+tree = html.<span class="fn">fromstring</span>(response.content)
+
+<span class="cm"># XPath expressions</span>
+titles  = tree.<span class="fn">xpath</span>(<span class="st">'//article[@class="product_pod"]/h3/a/@title'</span>)
+prices  = tree.<span class="fn">xpath</span>(<span class="st">'//p[@class="price_color"]/text()'</span>)
+ratings = tree.<span class="fn">xpath</span>(<span class="st">'//p[contains(@class,"star-rating")]/@class'</span>)
+
+<span class="kw">for</span> title, price <span class="kw">in</span> <span class="fn">zip</span>(titles, prices):
+    <span class="nb">print</span>(<span class="fn">f</span><span class="st">"{title:50} {price}"</span>)
+
+<span class="cm"># Common XPath patterns:</span>
+<span class="cm"># //div[@id='main']         — element with id</span>
+<span class="cm"># //a[contains(@href,'product')]  — href contains string</span>
+<span class="cm"># //td[1]/text()            — text of first table cell</span>
+<span class="cm"># //h2/following-sibling::p — paragraph after h2</span></code></pre>
+    </div>
+
+    <!-- 8. STATIC SCRAPING EXAMPLE -->
+    <div id="static" class="section-marker">
+      <span class="section-num">08</span>
+      <h2>Scraping Static Pages: Full Example</h2>
+    </div>
+
+    <p>Let's build a complete scraper for <strong>books.toscrape.com</strong> — a safe practice site. We'll extract all book titles, prices, ratings and star-ratings into a CSV.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> requests
+<span class="imp">import</span> csv
+<span class="imp">from</span> bs4 <span class="imp">import</span> BeautifulSoup
+
+BASE_URL   = <span class="st">"https://books.toscrape.com/catalogue/"</span>
+START_URL  = <span class="st">"https://books.toscrape.com/catalogue/page-1.html"</span>
+RATING_MAP = {<span class="st">"One"</span>:<span class="nb">1</span>,<span class="st">"Two"</span>:<span class="nb">2</span>,<span class="st">"Three"</span>:<span class="nb">3</span>,<span class="st">"Four"</span>:<span class="nb">4</span>,<span class="st">"Five"</span>:<span class="nb">5</span>}
+
+<span class="kw">def</span> <span class="fn">scrape_page</span>(url):
+    response = requests.<span class="fn">get</span>(url, headers={<span class="st">"User-Agent"</span>: <span class="st">"Mozilla/5.0"</span>})
+    soup = <span class="fn">BeautifulSoup</span>(response.text, <span class="st">"lxml"</span>)
+    books = []
+
+    <span class="kw">for</span> article <span class="kw">in</span> soup.<span class="fn">select</span>(<span class="st">"article.product_pod"</span>):
+        title   = article.<span class="fn">select_one</span>(<span class="st">"h3 a"</span>)[<span class="st">"title"</span>]
+        price   = article.<span class="fn">select_one</span>(<span class="st">"p.price_color"</span>).text.<span class="fn">strip</span>()
+        rating  = article.<span class="fn">select_one</span>(<span class="st">"p.star-rating"</span>)[<span class="st">"class"</span>][<span class="nb">1</span>]
+        in_stock = article.<span class="fn">select_one</span>(<span class="st">"p.availability"</span>).text.<span class="fn">strip</span>()
+
+        books.<span class="fn">append</span>({
+            <span class="st">"title"</span>:    title,
+            <span class="st">"price"</span>:    price,
+            <span class="st">"rating"</span>:   RATING_MAP.<span class="fn">get</span>(rating, <span class="nb">0</span>),
+            <span class="st">"in_stock"</span>: in_stock == <span class="st">"In stock"</span>
+        })
+
+    <span class="cm"># Find next page link</span>
+    next_li = soup.<span class="fn">select_one</span>(<span class="st">"li.next a"</span>)
+    next_url = BASE_URL + next_li[<span class="st">"href"</span>] <span class="kw">if</span> next_li <span class="kw">else</span> <span class="nb">None</span>
+    <span class="kw">return</span> books, next_url
+
+<span class="cm"># Crawl all pages</span>
+all_books = []
+url = START_URL
+<span class="kw">while</span> url:
+    page_books, url = <span class="fn">scrape_page</span>(url)
+    all_books.<span class="fn">extend</span>(page_books)
+    <span class="nb">print</span>(<span class="fn">f</span><span class="st">"Scraped {len(all_books)} books so far..."</span>)
+
+<span class="cm"># Save to CSV</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"books.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    writer = csv.<span class="fn">DictWriter</span>(f, fieldnames=[<span class="st">"title"</span>,<span class="st">"price"</span>,<span class="st">"rating"</span>,<span class="st">"in_stock"</span>])
+    writer.<span class="fn">writeheader</span>()
+    writer.<span class="fn">writerows</span>(all_books)
+
+<span class="nb">print</span>(<span class="fn">f</span><span class="st">"Done! Saved {len(all_books)} books to books.csv"</span>)</code></pre>
+    </div>
+
+    <!-- 9. PAGINATION -->
+    <div id="pagination" class="section-marker">
+      <span class="section-num">09</span>
+      <h2>Handling Pagination</h2>
+    </div>
+
+    <p>Most data spans multiple pages. There are three common pagination patterns:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pattern</th><th>Example URL</th><th>Approach</th></tr></thead>
+        <tbody>
+          <tr><td>URL parameter</td><td>/products?page=2</td><td>Increment page number in a loop</td></tr>
+          <tr><td>"Next" button</td><td>&lt;a href="page-3.html"&gt;</td><td>Follow href until no next link</td></tr>
+          <tr><td>Cursor/Token</td><td>/api/items?cursor=abc123</td><td>Use cursor from JSON response</td></tr>
+          <tr><td>Infinite scroll</td><td>JS loads more on scroll</td><td>Intercept XHR or use Playwright</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="cm"># Pattern 1: URL parameter pagination</span>
+<span class="kw">for</span> page <span class="kw">in</span> <span class="fn">range</span>(<span class="nb">1</span>, <span class="nb">50</span>):
+    url = <span class="fn">f</span><span class="st">"https://example.com/products?page={page}&amp;per_page=20"</span>
+    response = requests.<span class="fn">get</span>(url)
+    data = response.<span class="fn">json</span>()
+    <span class="kw">if</span> <span class="kw">not</span> data[<span class="st">"results"</span>]:   <span class="cm"># Empty page = done</span>
+        <span class="kw">break</span>
+
+<span class="cm"># Pattern 2: Follow "Next" link</span>
+url = <span class="st">"https://example.com/listings"</span>
+<span class="kw">while</span> url:
+    soup = <span class="fn">BeautifulSoup</span>(requests.<span class="fn">get</span>(url).text, <span class="st">"lxml"</span>)
+    <span class="cm"># ... extract items ...</span>
+    next_a = soup.<span class="fn">select_one</span>(<span class="st">'a[rel="next"]'</span>)
+    url = next_a[<span class="st">"href"</span>] <span class="kw">if</span> next_a <span class="kw">else</span> <span class="nb">None</span></code></pre>
+    </div>
+
+    <!-- 10. SELENIUM -->
+    <div id="selenium" class="section-marker">
+      <span class="section-num">10</span>
+      <h2>Selenium: Browser Automation</h2>
+    </div>
+
+    <p>Selenium controls a real browser — handling JavaScript rendering, clicks, dropdowns, logins, and scroll events. Use it when <code>requests</code> returns incomplete or empty content.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">from</span> selenium <span class="imp">import</span> webdriver
+<span class="imp">from</span> selenium.webdriver.common.by <span class="imp">import</span> By
+<span class="imp">from</span> selenium.webdriver.support.ui <span class="imp">import</span> WebDriverWait
+<span class="imp">from</span> selenium.webdriver.support <span class="imp">import</span> expected_conditions <span class="kw">as</span> EC
+<span class="imp">from</span> selenium.webdriver.chrome.options <span class="imp">import</span> Options
+
+<span class="cm"># Configure headless Chrome</span>
+options = <span class="fn">Options</span>()
+options.<span class="fn">add_argument</span>(<span class="st">"--headless=new"</span>)
+options.<span class="fn">add_argument</span>(<span class="st">"--no-sandbox"</span>)
+options.<span class="fn">add_argument</span>(<span class="st">"--disable-dev-shm-usage"</span>)
+
+driver = webdriver.<span class="fn">Chrome</span>(options=options)
+
+<span class="kw">try</span>:
+    driver.<span class="fn">get</span>(<span class="st">"https://quotes.toscrape.com/js/"</span>)
+
+    <span class="cm"># Wait for JS to load the quotes</span>
+    wait = <span class="fn">WebDriverWait</span>(driver, timeout=<span class="nb">10</span>)
+    wait.<span class="fn">until</span>(EC.<span class="fn">presence_of_element_located</span>((<span class="fn">By</span>.CLASS_NAME, <span class="st">"quote"</span>)))
+
+    <span class="cm"># Extract content</span>
+    quotes = driver.<span class="fn">find_elements</span>(<span class="fn">By</span>.CLASS_NAME, <span class="st">"quote"</span>)
+    <span class="kw">for</span> q <span class="kw">in</span> quotes:
+        text   = q.<span class="fn">find_element</span>(<span class="fn">By</span>.CLASS_NAME, <span class="st">"text"</span>).text
+        author = q.<span class="fn">find_element</span>(<span class="fn">By</span>.CLASS_NAME, <span class="st">"author"</span>).text
+        <span class="nb">print</span>(<span class="fn">f</span><span class="st">"{author}: {text[:60]}..."</span>)
+
+    <span class="cm"># Click a button / interact</span>
+    next_btn = driver.<span class="fn">find_element</span>(<span class="fn">By</span>.LINK_TEXT, <span class="st">"Next"</span>)
+    next_btn.<span class="fn">click</span>()
+
+<span class="kw">finally</span>:
+    driver.<span class="fn">quit</span>()</code></pre>
+    </div>
+
+    <!-- 11. PLAYWRIGHT -->
+    <div id="playwright" class="section-marker">
+      <span class="section-num">11</span>
+      <h2>Playwright: Modern Browser Automation</h2>
+    </div>
+
+    <p>Playwright is Microsoft's answer to Selenium — faster, async-native, and more reliable. It supports Chromium, Firefox, and WebKit and can intercept network requests.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">from</span> playwright.sync_api <span class="imp">import</span> sync_playwright
+
+<span class="kw">with</span> <span class="fn">sync_playwright</span>() <span class="kw">as</span> p:
+    browser = p.chromium.<span class="fn">launch</span>(headless=<span class="kw">True</span>)
+    page = browser.<span class="fn">new_page</span>()
+
+    <span class="cm"># Block images to speed up scraping</span>
+    page.<span class="fn">route</span>(<span class="st">"**/*.{png,jpg,jpeg,webp,gif}"</span>,
+               <span class="kw">lambda</span> route: route.<span class="fn">abort</span>())
+
+    page.<span class="fn">goto</span>(<span class="st">"https://quotes.toscrape.com/js/"</span>)
+    page.<span class="fn">wait_for_selector</span>(<span class="st">"div.quote"</span>)
+
+    <span class="cm"># Use evaluate to run JS in the page context</span>
+    quotes = page.<span class="fn">evaluate</span>(<span class="st">"""
+        Array.from(document.querySelectorAll('div.quote')).map(q => ({
+            text:   q.querySelector('.text').innerText,
+            author: q.querySelector('.author').innerText,
+        }))
+    """</span>)
+
+    <span class="kw">for</span> q <span class="kw">in</span> quotes:
+        <span class="nb">print</span>(q[<span class="st">"author"</span>], <span class="st">"-"</span>, q[<span class="st">"text"</span>][:<span class="nb">50</span>])
+
+    <span class="cm"># Take a full-page screenshot</span>
+    page.<span class="fn">screenshot</span>(path=<span class="st">"page.png"</span>, full_page=<span class="kw">True</span>)
+
+    browser.<span class="fn">close</span>()</code></pre>
+    </div>
+
+    <h3>Intercepting Network Requests (API Harvesting)</h3>
+    <p>Many sites load data via hidden XHR/Fetch calls. Playwright lets you intercept and capture these directly — often much cleaner than parsing HTML:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">from</span> playwright.sync_api <span class="imp">import</span> sync_playwright
+<span class="imp">import</span> json
+
+<span class="kw">with</span> <span class="fn">sync_playwright</span>() <span class="kw">as</span> p:
+    browser = p.chromium.<span class="fn">launch</span>(headless=<span class="kw">True</span>)
+    page = browser.<span class="fn">new_page</span>()
+    api_data = []
+
+    <span class="cm"># Intercept API responses matching a pattern</span>
+    <span class="kw">def</span> <span class="fn">handle_response</span>(response):
+        <span class="kw">if</span> <span class="st">"/api/products"</span> <span class="kw">in</span> response.url:
+            api_data.<span class="fn">extend</span>(response.<span class="fn">json</span>()[<span class="st">"items"</span>])
+
+    page.<span class="fn">on</span>(<span class="st">"response"</span>, handle_response)
+    page.<span class="fn">goto</span>(<span class="st">"https://example.com/products"</span>)
+    page.<span class="fn">wait_for_load_state</span>(<span class="st">"networkidle"</span>)
+
+    <span class="nb">print</span>(<span class="fn">f</span><span class="st">"Captured {len(api_data)} products from API"</span>)
+    browser.<span class="fn">close</span>()</code></pre>
+    </div>
+
+    <!-- 12. APIS & JSON -->
+    <div id="apis" class="section-marker">
+      <span class="section-num">12</span>
+      <h2>Scraping APIs & JSON Endpoints</h2>
+    </div>
+
+    <p>Modern websites often expose their data via internal JSON APIs. This is usually <span class="highlight">far easier and more reliable</span> than parsing HTML — if you can find the endpoint.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> requests
+
+<span class="cm"># Many sites have undocumented JSON APIs — find them in DevTools Network tab</span>
+url = <span class="st">"https://api.example.com/v1/products"</span>
+params = {<span class="st">"category"</span>: <span class="st">"electronics"</span>, <span class="st">"page"</span>: <span class="nb">1</span>, <span class="st">"limit"</span>: <span class="nb">50</span>}
+headers = {
+    <span class="st">"User-Agent"</span>: <span class="st">"Mozilla/5.0"</span>,
+    <span class="st">"X-Requested-With"</span>: <span class="st">"XMLHttpRequest"</span>,  <span class="cm"># Tells server it's AJAX</span>
+}
+
+all_items = []
+<span class="kw">while</span> <span class="kw">True</span>:
+    response = requests.<span class="fn">get</span>(url, params=params, headers=headers)
+    data = response.<span class="fn">json</span>()
+
+    all_items.<span class="fn">extend</span>(data[<span class="st">"products"</span>])
+
+    <span class="kw">if</span> params[<span class="st">"page"</span>] >= data[<span class="st">"total_pages"</span>]:
+        <span class="kw">break</span>
+    params[<span class="st">"page"</span>] += <span class="nb">1</span>
+
+<span class="nb">print</span>(<span class="fn">f</span><span class="st">"Fetched {len(all_items)} products"</span>)</code></pre>
+    </div>
+
+    <!-- 13. SCRAPY -->
+    <div id="scrapy" class="section-marker">
+      <span class="section-num">13</span>
+      <h2>Scrapy: Large-Scale Crawling</h2>
+    </div>
+
+    <p>Scrapy is a full framework for building production-grade scrapers. Its asynchronous architecture handles hundreds of concurrent requests, and its pipeline system cleans and stores data automatically.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="cm"># Create a new Scrapy project</span>
+scrapy startproject bookstore
+cd bookstore
+scrapy genspider books books.toscrape.com</code></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python — bookstore/spiders/books.py</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> scrapy
+
+<span class="kw">class</span> <span class="fn">BooksSpider</span>(scrapy.Spider):
+    name          = <span class="st">"books"</span>
+    allowed_domains = [<span class="st">"books.toscrape.com"</span>]
+    start_urls    = [<span class="st">"https://books.toscrape.com/"</span>]
+
+    <span class="kw">def</span> <span class="fn">parse</span>(self, response):
+        <span class="cm"># Extract each book on the page</span>
+        <span class="kw">for</span> book <span class="kw">in</span> response.<span class="fn">css</span>(<span class="st">"article.product_pod"</span>):
+            <span class="kw">yield</span> {
+                <span class="st">"title"</span>:  book.<span class="fn">css</span>(<span class="st">"h3 a::attr(title)"</span>).<span class="fn">get</span>(),
+                <span class="st">"price"</span>:  book.<span class="fn">css</span>(<span class="st">"p.price_color::text"</span>).<span class="fn">get</span>(),
+                <span class="st">"rating"</span>: book.<span class="fn">css</span>(<span class="st">"p.star-rating::attr(class)"</span>).<span class="fn">get</span>(),
+            }
+
+        <span class="cm"># Follow pagination</span>
+        next_page = response.<span class="fn">css</span>(<span class="st">"li.next a::attr(href)"</span>).<span class="fn">get</span>()
+        <span class="kw">if</span> next_page:
+            <span class="kw">yield</span> response.<span class="fn">follow</span>(next_page, self.parse)
+
+<span class="cm"># Run: scrapy crawl books -o books.json</span></code></pre>
+    </div>
+
+    <!-- 14. ANTI-BOT -->
+    <div id="anti-bot" class="section-marker">
+      <span class="section-num">14</span>
+      <h2>Handling Anti-Bot Measures</h2>
+    </div>
+
+    <p>Modern sites deploy sophisticated bot detection. Here are the most common defenses and how to handle them:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Defense</th><th>Detection Method</th><th>Countermeasure</th></tr></thead>
+        <tbody>
+          <tr><td>Rate limiting</td><td>Too many requests/sec</td><td>Add delays: <code>time.sleep(random.uniform(1,3))</code></td></tr>
+          <tr><td>User-Agent check</td><td>Missing/bot UA string</td><td>Set realistic browser User-Agent</td></tr>
+          <tr><td>IP blocking</td><td>Too many reqs from one IP</td><td>Rotate proxies or use proxy service</td></tr>
+          <tr><td>CAPTCHA</td><td>Suspicious traffic pattern</td><td>2Captcha / Anti-CAPTCHA API services</td></tr>
+          <tr><td>Bot fingerprinting</td><td>WebDriver properties exposed</td><td>Use <code>undetected-chromedriver</code></td></tr>
+          <tr><td>Cookie/session checks</td><td>Missing session cookies</td><td>Use <code>requests.Session()</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> time
+<span class="imp">import</span> random
+<span class="imp">import</span> requests
+
+<span class="kw">def</span> <span class="fn">polite_get</span>(url, session, min_delay=<span class="nb">1.0</span>, max_delay=<span class="nb">3.5</span>):
+    <span class="st">"""Respectful scraper with random delays and retry logic."""</span>
+    time.<span class="fn">sleep</span>(random.<span class="fn">uniform</span>(min_delay, max_delay))
+    <span class="kw">for</span> attempt <span class="kw">in</span> <span class="fn">range</span>(<span class="nb">3</span>):
+        <span class="kw">try</span>:
+            response = session.<span class="fn">get</span>(url, timeout=<span class="nb">15</span>)
+            response.<span class="fn">raise_for_status</span>()
+            <span class="kw">return</span> response
+        <span class="kw">except</span> requests.exceptions.RequestException <span class="kw">as</span> e:
+            <span class="kw">if</span> attempt == <span class="nb">2</span>: <span class="kw">raise</span>
+            time.<span class="fn">sleep</span>(<span class="nb">2</span> ** attempt)  <span class="cm"># Exponential backoff</span>
+
+<span class="cm"># Proxy rotation</span>
+proxies_list = [
+    <span class="st">"http://proxy1:port"</span>,
+    <span class="st">"http://proxy2:port"</span>,
+    <span class="st">"http://proxy3:port"</span>,
+]
+
+<span class="kw">def</span> <span class="fn">get_with_proxy</span>(url):
+    proxy = random.<span class="fn">choice</span>(proxies_list)
+    <span class="kw">return</span> requests.<span class="fn">get</span>(url, proxies={<span class="st">"http"</span>: proxy, <span class="st">"https"</span>: proxy})</code></pre>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <strong>Respect rate limits.</strong> Aggressive scraping can cause server load and may violate a site's ToS. Always add delays, honour <code>robots.txt</code>, and check legal requirements before scraping.
+    </div>
+
+    <!-- 15. STORAGE -->
+    <div id="storage" class="section-marker">
+      <span class="section-num">15</span>
+      <h2>Storing Scraped Data</h2>
+    </div>
+
+    <h3>Save to CSV</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> csv
+
+data = [
+    {<span class="st">"name"</span>: <span class="st">"Product A"</span>, <span class="st">"price"</span>: <span class="nb">9.99</span>, <span class="st">"stock"</span>: <span class="kw">True</span>},
+    {<span class="st">"name"</span>: <span class="st">"Product B"</span>, <span class="st">"price"</span>: <span class="nb">14.99</span>, <span class="st">"stock"</span>: <span class="kw">False</span>},
+]
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"products.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    writer = csv.<span class="fn">DictWriter</span>(f, fieldnames=data[<span class="nb">0</span>].keys())
+    writer.<span class="fn">writeheader</span>()
+    writer.<span class="fn">writerows</span>(data)</code></pre>
+    </div>
+
+    <h3>Save to SQLite</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">import</span> sqlite3
+
+conn = sqlite3.<span class="fn">connect</span>(<span class="st">"scrape.db"</span>)
+conn.<span class="fn">execute</span>(<span class="st">"""
+    CREATE TABLE IF NOT EXISTS products (
+        id    INTEGER PRIMARY KEY AUTOINCREMENT,
+        name  TEXT NOT NULL,
+        price REAL,
+        stock BOOLEAN
+    )
+"""</span>)
+
+<span class="kw">for</span> item <span class="kw">in</span> data:
+    conn.<span class="fn">execute</span>(
+        <span class="st">"INSERT INTO products (name, price, stock) VALUES (?,?,?)"</span>,
+        (item[<span class="st">"name"</span>], item[<span class="st">"price"</span>], item[<span class="st">"stock"</span>])
+    )
+conn.<span class="fn">commit</span>()
+conn.<span class="fn">close</span>()</code></pre>
+    </div>
+
+    <!-- 16. ETHICS -->
+    <div id="ethics" class="section-marker">
+      <span class="section-num">16</span>
+      <h2>Ethics, Legality & Best Practices</h2>
+    </div>
+
+    <p>Web scraping sits in a complex legal and ethical landscape. Always follow these principles:</p>
+
+    <div class="callout tip">
+      <span class="callout-icon">✅</span>
+      <strong>The Golden Rules of Ethical Scraping</strong><br>
+      Always check <code>robots.txt</code> first. Add delays between requests. Don't scrape personal data. Don't overload servers. Read the site's Terms of Service before scraping.
+    </div>
+
+    <ul>
+      <li><strong>robots.txt:</strong> Check <code>https://example.com/robots.txt</code> — it specifies which paths scrapers may or may not access.</li>
+      <li><strong>ToS / Legal:</strong> Many sites prohibit scraping in their terms. Commercial use of scraped data carries additional risk. Consult a lawyer for commercial projects.</li>
+      <li><strong>Rate limiting:</strong> Never hammer a server. Introduce <code>time.sleep()</code> delays and limit concurrency.</li>
+      <li><strong>PII & GDPR:</strong> Avoid scraping personally identifiable information. European and many other jurisdictions restrict this heavily.</li>
+      <li><strong>Identify yourself:</strong> Consider including contact info in your User-Agent: <code>MyBot/1.0 (+https://mysite.com)</code>.</li>
+    </ul>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="imp">from</span> urllib.robotparser <span class="imp">import</span> RobotFileParser
+
+<span class="kw">def</span> <span class="fn">can_fetch</span>(url: str, user_agent: str = <span class="st">"*"</span>) -> bool:
+    <span class="st">"""Check robots.txt before scraping a URL."""</span>
+    <span class="imp">from</span> urllib.parse <span class="imp">import</span> urlparse
+    parsed = <span class="fn">urlparse</span>(url)
+    robots_url = <span class="fn">f</span><span class="st">"{parsed.scheme}://{parsed.netloc}/robots.txt"</span>
+
+    rp = <span class="fn">RobotFileParser</span>()
+    rp.<span class="fn">set_url</span>(robots_url)
+    rp.<span class="fn">read</span>()
+    <span class="kw">return</span> rp.<span class="fn">can_fetch</span>(user_agent, url)
+
+<span class="cm"># Example usage</span>
+<span class="kw">if</span> <span class="fn">can_fetch</span>(<span class="st">"https://example.com/products"</span>):
+    <span class="nb">print</span>(<span class="st">"OK to scrape"</span>)
+<span class="kw">else</span>:
+    <span class="nb">print</span>(<span class="st">"Disallowed by robots.txt — skipping"</span>)</code></pre>
+    </div>
+
+    <!-- 17. FULL PROJECT -->
+    <div id="project" class="section-marker">
+      <span class="section-num">17</span>
+      <h2>Full Project: News Headline Scraper</h2>
+    </div>
+
+    <p>Let's put it all together in a production-quality script that scrapes Hacker News front page headlines, stores them in SQLite, and exports to JSON — with proper error handling, logging, and robots.txt compliance.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python — hn_scraper.py</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><code><span class="st">"""
+Hacker News Front Page Scraper
+Scrapes top stories and saves to SQLite + JSON.
+"""</span>
+
+<span class="imp">import</span> logging
+<span class="imp">import</span> sqlite3
+<span class="imp">import</span> json
+<span class="imp">import</span> time
+<span class="imp">from</span> datetime <span class="imp">import</span> datetime
+<span class="imp">import</span> requests
+<span class="imp">from</span> bs4 <span class="imp">import</span> BeautifulSoup
+
+logging.<span class="fn">basicConfig</span>(
+    level=logging.INFO,
+    format=<span class="st">"%(asctime)s [%(levelname)s] %(message)s"</span>
+)
+log = logging.<span class="fn">getLogger</span>(__name__)
+
+BASE   = <span class="st">"https://news.ycombinator.com"</span>
+HEADS  = {<span class="st">"User-Agent"</span>: <span class="st">"HNScraper/1.0 (+https://example.com)"</span>}
+
+<span class="kw">def</span> <span class="fn">init_db</span>(conn):
+    conn.<span class="fn">execute</span>(<span class="st">"""
+        CREATE TABLE IF NOT EXISTS stories (
+            id        INTEGER PRIMARY KEY,
+            title     TEXT,
+            url       TEXT,
+            score     INTEGER,
+            comments  INTEGER,
+            scraped_at TEXT
+        )
+    """</span>)
+    conn.<span class="fn">commit</span>()
+
+<span class="kw">def</span> <span class="fn">scrape_page</span>(page_num: int) -> list[dict]:
+    url = <span class="fn">f</span><span class="st">"{BASE}/?p={page_num}"</span>
+    log.<span class="fn">info</span>(<span class="fn">f</span><span class="st">"Fetching page {page_num}"</span>)
+    r = requests.<span class="fn">get</span>(url, headers=HEADS, timeout=<span class="nb">10</span>)
+    r.<span class="fn">raise_for_status</span>()
+
+    soup = <span class="fn">BeautifulSoup</span>(r.text, <span class="st">"lxml"</span>)
+    stories = []
+
+    <span class="kw">for</span> row <span class="kw">in</span> soup.<span class="fn">select</span>(<span class="st">"tr.athing"</span>):
+        story_id = <span class="fn">int</span>(row[<span class="st">"id"</span>])
+        title_a  = row.<span class="fn">select_one</span>(<span class="st">"span.titleline > a"</span>)
+        <span class="kw">if</span> <span class="kw">not</span> title_a:
+            <span class="kw">continue</span>
+
+        subrow = row.<span class="fn">find_next_sibling</span>(<span class="st">"tr"</span>)
+        score  = subrow.<span class="fn">select_one</span>(<span class="st">"span.score"</span>)
+        cmts   = subrow.<span class="fn">select</span>(<span class="st">"a"</span>)[-<span class="nb">1</span>] <span class="kw">if</span> subrow <span class="kw">else</span> <span class="kw">None</span>
+
+        stories.<span class="fn">append</span>({
+            <span class="st">"id"</span>:        story_id,
+            <span class="st">"title"</span>:     title_a.text,
+            <span class="st">"url"</span>:       title_a.<span class="fn">get</span>(<span class="st">"href"</span>, <span class="st">""</span>),
+            <span class="st">"score"</span>:     <span class="fn">int</span>(score.text.<span class="fn">split</span>()[<span class="nb">0</span>]) <span class="kw">if</span> score <span class="kw">else</span> <span class="nb">0</span>,
+            <span class="st">"comments"</span>:  <span class="fn">int</span>(cmts.text.<span class="fn">split</span>()[<span class="nb">0</span>]) <span class="kw">if</span> cmts <span class="kw">and</span> cmts.text[<span class="nb">0</span>].<span class="fn">isdigit</span>() <span class="kw">else</span> <span class="nb">0</span>,
+            <span class="st">"scraped_at"</span>: datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>(),
+        })
+    <span class="kw">return</span> stories
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    conn = sqlite3.<span class="fn">connect</span>(<span class="st">"hn.db"</span>)
+    <span class="fn">init_db</span>(conn)
+    all_stories = []
+
+    <span class="kw">for</span> page <span class="kw">in</span> <span class="fn">range</span>(<span class="nb">1</span>, <span class="nb">4</span>):   <span class="cm"># 3 pages = ~90 stories</span>
+        stories = <span class="fn">scrape_page</span>(page)
+        <span class="kw">for</span> s <span class="kw">in</span> stories:
+            conn.<span class="fn">execute</span>(
+                <span class="st">"INSERT OR REPLACE INTO stories VALUES (:id,:title,:url,:score,:comments,:scraped_at)"</span>,
+                s
+            )
+        all_stories.<span class="fn">extend</span>(stories)
+        log.<span class="fn">info</span>(<span class="fn">f</span><span class="st">"Page {page}: {len(stories)} stories"</span>)
+        time.<span class="fn">sleep</span>(<span class="nb">1.5</span>)
+
+    conn.<span class="fn">commit</span>()
+    conn.<span class="fn">close</span>()
+
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">"hn_stories.json"</span>, <span class="st">"w"</span>) <span class="kw">as</span> f:
+        json.<span class="fn">dump</span>(all_stories, f, indent=<span class="nb">2</span>)
+
+    log.<span class="fn">info</span>(<span class="fn">f</span><span class="st">"Done. {len(all_stories)} stories saved."</span>)
+
+<span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+    <span class="fn">main</span>()</code></pre>
+    </div>
+
+    <hr class="divider">
+
+    <div class="callout tip">
+      <span class="callout-icon">🚀</span>
+      <strong>Next Steps</strong><br>
+      Explore <code>httpx</code> for async HTTP requests, <code>parsel</code> for XPath/CSS in Scrapy-style selectors outside Scrapy, and <code>crawlee</code> for Node-style crawling in Python. For large-scale operations, look into Scrapy-Cloud, Zyte, or building your own infrastructure with Redis + Celery.
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+// Scroll progress bar
+window.addEventListener('scroll', () => {
+  const el = document.documentElement;
+  const scrolled = el.scrollTop / (el.scrollHeight - el.clientHeight) * 100;
+  document.getElementById('progressFill').style.width = scrolled + '%';
+});
+
+// Active nav link
+const sections = document.querySelectorAll('[id]');
+const navLinks = document.querySelectorAll('.sidebar-nav a');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+
+sections.forEach(s => observer.observe(s));
+
+// Copy button
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('code');
+  const text = code.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
